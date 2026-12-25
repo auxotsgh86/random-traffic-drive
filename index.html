@@ -334,11 +334,11 @@ h2{font-size:clamp(26px,4.8vw,36px)}
  </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
-{
+function __runGame(){
 const $=i=>document.getElementById(i);
-if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';throw new Error('three missing')}
+if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';return}
 const TOUCH=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||('ontouchstart' in window);
 document.body.classList.toggle('touch',TOUCH);
 const store={get(k,d){try{const v=localStorage.getItem('drv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drv_'+k,JSON.stringify(v))}catch(e){}}};
@@ -1789,6 +1789,20 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({settings,best}));
 if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
 if(window.__DRV_TEST__)window.__drv={step,P,R,NAV,vehs,peds,evs,statics,inp,startEv,startGame,newDest,plan,navMan,routeLeft,get simT(){return simT},segs,nodes,gameOver,lightFor,road};
+}
+if(window.THREE){__runGame()}else{
+ const cdns=[
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+  'https://unpkg.com/three@0.128.0/build/three.min.js'
+ ];
+ let idx=0;
+ const next=()=>{
+  if(idx>=cdns.length){__runGame();return}
+  const s=document.createElement('script');s.src=cdns[idx++];
+  s.onload=()=>window.THREE?__runGame():next();s.onerror=next;document.head.appendChild(s);
+ };
+ next();
 }
 </script>
 </body>
