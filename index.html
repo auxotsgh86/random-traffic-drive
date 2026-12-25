@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>if(window.self!==window.top)document.documentElement.classList.add('framed')</script>
 <style>
 :root{
  color-scheme:dark;
@@ -22,20 +23,25 @@
  --amb:#ffb830;
  --grn:#36d986;
  --blu:#389dff;
- --mw:min(31vw,336px);
+ --mw:min(31%,336px);
  --mt:calc(10px + env(safe-area-inset-top));
  --my:0px;
- --ww:min(40vmin,214px);
- --nw:min(28vw,252px);
+ --ww:clamp(138px,28vw,204px);
+ --nw:min(29%,252px);
 }
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#080e1a;color:var(--ink);font:15px/1.5 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+html,body{margin:0;padding:0;background:#080e1a;color:var(--ink);font:15px/1.5 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html:not(.framed),html:not(.framed) body{height:100%;overflow:hidden}
+html:not(.framed) #stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#080e1a}
+html.framed,html.framed body{width:100%;overflow-x:hidden}
+html.framed #stage{position:relative;width:100%;height:680px;overflow:hidden;background:#080e1a}
+@media (max-width:640px){html.framed #stage{height:600px}}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .num{font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-user-select:none;user-select:none;transition:transform .12s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;inset:0;pointer-events:none}
 #hud[hidden],.ov[hidden]{display:none}
 
 .panel{
@@ -120,8 +126,8 @@ button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 body.nomirror #mirror{display:none}
 
 /* Toast Notifications */
-#toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:min(82vw,440px)}
-body.touch #toasts{width:calc(100vw - var(--ww) - 230px)}
+#toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:min(82%,440px)}
+body.touch #toasts{width:calc(100% - var(--ww) - 210px)}
 .toast{
  background:var(--pan-strong);
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -140,8 +146,8 @@ body.touch #toasts{width:calc(100vw - var(--ww) - 230px)}
 .toast.out{opacity:0;transform:translateY(6px) scale(.97)}
 
 /* Bottom Switchgear Buttons */
-#btns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw;padding:6px;border-radius:18px;background:rgba(10,16,25,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.36)}
-body.touch #btns{max-width:calc(100vw - var(--ww) - 220px)}
+#btns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94%;padding:6px;border-radius:18px;background:rgba(10,16,25,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.36)}
+body.touch #btns{max-width:calc(100% - var(--ww) - 200px)}
 #btns button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);min-height:42px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 #btns button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.18)}
 #btns button.on{background:linear-gradient(180deg,#ffc947,#f09f12);border-color:#ffe08a;color:#1c1100;font-weight:700;box-shadow:0 0 14px rgba(255,184,48,.45)}
@@ -163,66 +169,63 @@ body.touch #wheel{display:block}body.touch #pedals{display:flex}
 }
 .pedal i{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .04s linear}
 .pedal span{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-#brk{width:90px;height:98px}#gas{width:66px;height:140px}
+#brk{width:88px;height:96px}#gas{width:64px;height:136px}
 #brk i{background:linear-gradient(0deg,rgba(239,59,66,.75),rgba(239,59,66,.35))}
 #gas i{background:linear-gradient(0deg,rgba(54,217,134,.72),rgba(54,217,134,.3))}
 .pedal.on{border-color:rgba(255,255,255,.7);color:#fff;transform:scale(.97)}
 
-#keys{position:absolute;left:14px;bottom:14px;font-size:12px;line-height:1.6;color:var(--mut);background:rgba(10,16,26,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);padding:7px 11px;border-radius:12px;max-width:27vw}
+#keys{position:absolute;left:14px;bottom:14px;font-size:12px;line-height:1.6;color:var(--mut);background:rgba(10,16,26,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);padding:7px 11px;border-radius:12px;max-width:27%}
 #keys kbd{display:inline-block;padding:0 5px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e5edf7;font:600 11px/1.45 "Barlow Semi Condensed",sans-serif;margin-right:2px}
 body.touch #keys{display:none}
 
-@media (orientation:portrait){
- :root{--mw:min(60vw,300px);--my:176px;--nw:47vw}
- #map{height:86px}
- body.touch #btns{bottom:calc(var(--ww) + 26px + env(safe-area-inset-bottom));max-width:96vw}
- body.touch #toasts{bottom:calc(var(--ww) + 86px + env(safe-area-inset-bottom));width:92vw}
+@media (max-width:760px),(orientation:portrait){
+ :root{--mw:min(58%,290px);--my:168px;--nw:46%;--ww:clamp(132px,34vw,176px)}
+ #map{height:84px}
+ body.touch #btns{bottom:calc(var(--ww) + 22px + env(safe-area-inset-bottom));max-width:96%}
+ body.touch #toasts{bottom:calc(var(--ww) + 80px + env(safe-area-inset-bottom));width:92%}
  #keys{display:none}
 }
 @media (max-width:900px){#keys{display:none}}
-@media (max-height:430px){
- .dial{width:80px;height:72px}#speed{font-size:31px}.lim{width:38px;height:38px;font-size:16px;border-width:4.5px}
- #map{height:72px}#navDist{font-size:22px}#navIco{width:34px;height:34px}#pz{min-height:32px}
-}
 
 /* Overlays & Modal Cards */
-.ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 35%,rgba(10,18,34,.32),rgba(6,11,22,.84));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at 50% 35%,rgba(10,18,34,.32),rgba(6,11,22,.84));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
 .card{
  width:min(568px,100%);
  background:linear-gradient(165deg,rgba(19,30,48,.93),rgba(11,18,31,.96));
  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
  border:1px solid rgba(255,255,255,.12);
- border-radius:26px;padding:26px 26px 22px;
+ border-radius:24px;padding:22px 24px 20px;
  box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
- max-height:calc(100dvh - 32px);overflow:auto;
+ max-height:calc(100% - 20px);overflow:auto;
 }
 .kick{margin:0 0 4px;color:#ff7579;font-weight:700;font-size:14px;letter-spacing:.03em}
-h1,h2{margin:0 0 8px;font-size:clamp(30px,5.6vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.02em}
-h2{font-size:clamp(26px,4.8vw,36px)}
-.lead{margin:0 0 16px;color:#c5d1df;font-size:14.5px;line-height:1.55}
-.opt{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+h1,h2{margin:0 0 8px;font-size:clamp(28px,5vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,4.5vw,34px)}
+.lead{margin:0 0 14px;color:#c5d1df;font-size:14px;line-height:1.55}
+.opt{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
 .opt>span{width:3.2em;color:var(--mut);font-size:13.5px;font-weight:500;flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button,.tg{min-height:40px;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:14px;color:#d8e2ee}
+.seg button,.tg{min-height:38px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:#d8e2ee}
 .seg button:hover,.tg:hover{background:rgba(255,255,255,.12)}
 .seg button.on,.tg.on{background:linear-gradient(180deg,#f0444b,#cf262d);border-color:rgba(255,150,154,.45);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(232,54,60,.34)}
-.go{display:block;width:100%;min-height:52px;margin-top:16px;border-radius:15px;background:linear-gradient(180deg,#f2464d,#d1252d);border:1px solid rgba(255,160,164,.35);color:#fff;font-size:18px;font-weight:700;box-shadow:0 10px 24px rgba(220,38,46,.35)}
+.go{display:block;width:100%;min-height:50px;margin-top:14px;border-radius:15px;background:linear-gradient(180deg,#f2464d,#d1252d);border:1px solid rgba(255,160,164,.35);color:#fff;font-size:18px;font-weight:700;box-shadow:0 10px 24px rgba(220,38,46,.35)}
 .go:hover{filter:brightness(1.06)}
-.go.alt{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);box-shadow:none;font-size:15.5px;min-height:46px;margin-top:8px;font-weight:500}
+.go.alt{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);box-shadow:none;font-size:15px;min-height:44px;margin-top:8px;font-weight:500}
 .go.alt:hover{background:rgba(255,255,255,.13)}
-.help,.rules{font-size:13px;color:var(--mut);margin:12px 0 0;line-height:1.55}
-.rules{font-size:12.5px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
-.best{font-size:14px;color:#ffd166;font-weight:600;margin:10px 0 0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.help,.rules{font-size:12.5px;color:var(--mut);margin:10px 0 0;line-height:1.5}
+.rules{font-size:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08)}
+.best{font-size:13.5px;color:#ffd166;font-weight:600;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 @media (max-width:460px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:11px 12px}
-.stats b{display:block;font-size:26px;line-height:1.12;font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;color:#f7fafd}
+.stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:10px 12px}
+.stats b{display:block;font-size:25px;line-height:1.12;font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;color:#f7fafd}
 .stats span{font-size:12px;color:var(--mut)}
-#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px;letter-spacing:.04em}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){.toast,.bar i,button{transition:none}.lim.pop,#sc.hit{animation:none}}
 </style>
 </head>
 <body>
+<div id="stage">
 <div id="loading">正在載入 3D 城市街景…</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -301,7 +304,7 @@ h2{font-size:clamp(26px,4.8vw,36px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
   <button id="go" class="go">發動引擎</button>
   <p class="help" id="help"></p>
   <p class="rules">扣分項目：闖紅燈、超速、碰撞、跨越雙黃線、變換車道未打方向燈、跟車過近、未禮讓行人或救護車。安全行駛與抵達目的地會加分，分數歸零即結束。</p>
@@ -315,7 +318,7 @@ h2{font-size:clamp(26px,4.8vw,36px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
   <button id="resume" class="go">繼續駕駛</button>
   <button id="newdest" class="go alt">換一個目的地</button>
   <button id="restart" class="go alt">重新開始</button>
@@ -333,16 +336,17 @@ h2{font-size:clamp(26px,4.8vw,36px)}
   <button id="home" class="go alt">回到主畫面</button>
  </div>
 </div>
+</div>
 
 <script src="three.min.js"></script>
 <script>
 function __runGame(){
 const $=i=>document.getElementById(i);
 if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';return}
-const TOUCH=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||('ontouchstart' in window);
-document.body.classList.toggle('touch',TOUCH);
+const TOUCH=(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||matchMedia('(any-pointer: coarse)').matches))||('ontouchstart' in window)||(navigator.maxTouchPoints>0);
 const store={get(k,d){try{const v=localStorage.getItem('drv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drv_'+k,JSON.stringify(v))}catch(e){}}};
-const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true},store.get('settings',{}));
+const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true},store.get('settings',{}));
+document.body.classList.toggle('touch',!!settings.touchUI);
 let best=+store.get('best',0)||0;
 const saveSet=()=>store.set('settings',settings);
 
@@ -864,14 +868,15 @@ const cockpit=new THREE.Group();pTilt.add(cockpit);
  [box(.16,.1,.02,.98,.98,-.6),mat.chrome]
 ].forEach(([g,m])=>cockpit.add(new THREE.Mesh(g,m)));
 
-const ckWheelPivot=new THREE.Group();ckWheelPivot.position.set(-.36,.95,-.42);ckWheelPivot.rotation.x=-.34;cockpit.add(ckWheelPivot);
+const ckWheelPivot=new THREE.Group();ckWheelPivot.position.set(-.38,.99,-.42);ckWheelPivot.rotation.x=-.26;cockpit.add(ckWheelPivot);
+ckWheelPivot.add(new THREE.Mesh(cyl(.045,.052,.26,14,0,0,-.13).rotateX(Math.PI/2),mat.dash));
 const ckWheel=new THREE.Group();ckWheelPivot.add(ckWheel);
 ckWheel.add(
- new THREE.Mesh(new THREE.TorusGeometry(.185,.022,12,32),mat.black),
+ new THREE.Mesh(new THREE.TorusGeometry(.182,.024,14,36),mat.black),
  new THREE.Mesh(cyl(.058,.05,.05,16,0,0,0).rotateX(Math.PI/2),mat.dash),
- new THREE.Mesh(new THREE.TorusGeometry(.024,.004,8,16),mat.chrome),
+ new THREE.Mesh(new THREE.TorusGeometry(.025,.0045,8,18),mat.chrome),
  new THREE.Mesh(merge([box(.14,.026,.02,-.11,-.01,0),box(.14,.026,.02,.11,-.01,0),box(.028,.13,.02,0,-.11,0)]),mat.rim),
- new THREE.Mesh(box(.018,.026,.026,0,.185,.005),mat.stripe)
+ new THREE.Mesh(box(.02,.028,.028,0,.182,.006),mat.stripe)
 );
 const wiperL=new THREE.Group();wiperL.position.set(-.42,.95,-.86);wiperL.rotation.x=-.55;cockpit.add(wiperL);
 const wiperR=new THREE.Group();wiperR.position.set(.18,.95,-.86);wiperR.rotation.x=-.55;cockpit.add(wiperR);
@@ -1631,9 +1636,9 @@ function updCamera(dt){
   camera.lookAt(P.x,1.2,P.z-8);
  }else if(ck){
   const vib=Math.min(Math.abs(P.v)/25,1)*Math.sin(simT*34)*.0018;
-  const p=loc(-.36,.04+clamp(P.acc*.003,-.02,.015));
-  camera.position.set(p[0]+sh,1.23+vib+sh*.5,p[1]);
-  camera.rotation.set(-.032+P.pitch*.45,P.ry-inp.steer*.062,-P.roll*.35);
+  const p=loc(-.38,.14+clamp(P.acc*.003,-.02,.015));
+  camera.position.set(p[0]+sh,1.22+vib+sh*.5,p[1]);
+  camera.rotation.set(-.055+P.pitch*.45,P.ry-inp.steer*.062,-P.roll*.35);
  }else{
   const k=1-Math.exp(-dt*6.5);
   camS.ry+=(P.ry-camS.ry)*k;
@@ -1651,13 +1656,21 @@ function updCamera(dt){
  ground.position.set(Math.round(P.x/50)*50,-.03,Math.round(P.z/50)*50);
 }
 let VW=1,VH=1;const MR={x:0,y:0,w:0,h:0};
+const stage=$('stage');
 function resize(){
- VW=innerWidth;VH=innerHeight;renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();
- document.body.classList.toggle('nomirror',!settings.mirror);$('nav').classList.toggle('nomap',!settings.map);
- const r=$('mirror').getBoundingClientRect();MR.x=r.left+3.5;MR.w=Math.max(0,r.width-7);MR.h=Math.max(0,r.height-7);MR.y=VH-(r.top+3.5)-MR.h;
+ const sr=stage.getBoundingClientRect();
+ VW=Math.max(300,Math.round(sr.width||innerWidth||800));
+ VH=Math.max(420,Math.round(sr.height||innerHeight||600));
+ renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();
+ document.body.classList.toggle('nomirror',!settings.mirror);
+ document.body.classList.toggle('touch',!!settings.touchUI);
+ $('nav').classList.toggle('nomap',!settings.map);
+ const r=$('mirror').getBoundingClientRect();
+ MR.x=(r.left-sr.left)+3.5;MR.w=Math.max(0,r.width-7);MR.h=Math.max(0,r.height-7);MR.y=VH-((r.top-sr.top)+3.5)-MR.h;
  mirCam.aspect=MR.w/Math.max(1,MR.h);mirCam.updateProjectionMatrix();sizeMap();
 }
 addEventListener('resize',resize);
+if(window.ResizeObserver){try{new ResizeObserver(()=>resize()).observe(stage)}catch(e){}}
 function render(){
  renderer.setScissorTest(false);renderer.setViewport(0,0,VW,VH);renderer.render(scene,camera);
  if(settings.mirror&&running&&MR.w>10&&MR.h>5){
@@ -1747,7 +1760,7 @@ function startGame(){
  running=true;paused=false;last=performance.now();
  toast('天氣：'+W.n+(W.rain?'，路面濕滑，煞車距離會變長':W.night?'，大燈已開':W.n==='起霧'?'，前方能見度低':''),'warn');
  setTimeout(()=>{if(running)newDest()},900);
- if(TOUCH&&innerHeight>innerWidth)setTimeout(()=>toast('把手機橫放會比較好開',''),3500);
+ if(TOUCH&&VH>VW)setTimeout(()=>toast('把手機橫放會比較好開',''),3500);
 }
 function pause(){if(!running)return;paused=true;hornOff();syncSeg();$('pause').hidden=false;if(AC&&AC.state==='running')AC.suspend().catch(()=>{});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function resume(){paused=false;$('pause').hidden=true;last=performance.now();inp.gasT=inp.brakeT=0;if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
@@ -1767,18 +1780,19 @@ function showHome(){running=false;paused=false;$('over').hidden=true;$('pause').
 function syncSeg(){
  document.querySelectorAll('.seg[data-k]').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings[k]))});
  document.querySelectorAll('.tg').forEach(b=>b.classList.toggle('on',!!settings[b.dataset.t]));
+ document.body.classList.toggle('touch',!!settings.touchUI);
 }
 document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;settings[k]=b.dataset.v;saveSet();syncSeg();
  if(k==='weather'&&running){applyWeather(b.dataset.v==='random'?pick(Object.keys(WEA)):b.dataset.v);autoLights();nextWx=simT+rnd(170,260)}
 }));
-document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;settings[k]=!settings[k];saveSet();syncSeg();if(k==='sound'&&settings.sound)initAudio();if(k==='mirror')resize();if(k==='voice'&&!settings.voice){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}));
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;settings[k]=!settings[k];saveSet();syncSeg();if(k==='sound'&&settings.sound)initAudio();if(k==='mirror'||k==='touchUI')resize();if(k==='voice'&&!settings.voice){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}));
 $('go').addEventListener('click',startGame);$('again').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);
 $('resume').addEventListener('click',resume);$('pz').addEventListener('click',e=>{e.stopPropagation();pause()});
 $('newdest').addEventListener('click',()=>{removeMarker();resume();newDest()});
 $('quit').addEventListener('click',()=>gameOver('你選擇結束這趟駕駛'));$('home').addEventListener('click',showHome);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pause()});
-$('help').textContent=TOUCH?'手機操作：左下的方向盤用手指轉，右下踩油門和煞車，中間有方向燈、燈光、喇叭和檔位。右上是導航，點一下可以收起地圖。手機橫放比較好開。':'鍵盤操作：↑ 油門、↓ 煞車、← → 轉向、Q／E 方向燈、L 燈光、H 喇叭、R 切換倒車檔、C 換視角、M 後照鏡、N 收起地圖、P 暫停。';
+$('help').textContent='操作：可用左下方向盤與右下油門煞車踏板，或鍵盤 ↑↓←→（WASD）駕駛、Q／E 方向燈、L 燈光、H 喇叭、R 倒車檔、C 視角、P 暫停。';
 
 function boot(d){
  if(d&&d.settings)Object.assign(settings,d.settings);if(d&&d.best)best=Math.max(best,+d.best||0);
