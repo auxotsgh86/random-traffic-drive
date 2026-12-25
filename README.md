@@ -51,6 +51,7 @@
 | 檔案 | 說明 |
 | --- | --- |
 | `index.html` | 遊戲本體，包含 HTML、CSS 和 JavaScript |
+| `three.min.js` | 本地託管的 three.js r128 3D 繪圖引擎（亦內建多 CDN 備援） |
 | `README.md` | 這份說明 |
 | `LICENSE` | 授權條款 |
 
@@ -62,7 +63,7 @@
 
 | 元件 | 授權 | 使用方式 |
 | --- | --- | --- |
-| three.js r128 | MIT License | 從 cdnjs 載入 |
+| three.js r128 | MIT License | 本地 `three.min.js`（含多 CDN 備援） |
 | Noto Sans TC、Barlow Semi Condensed 字型 | SIL Open Font License 1.1 | 從 Google Fonts 載入 |
 
 若之後要商業發行，請保留上述元件的授權聲明，並建議改成自行託管這些檔案。
