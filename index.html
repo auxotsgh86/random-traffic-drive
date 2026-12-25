@@ -1139,9 +1139,11 @@ function updPeds(dt){
   else{
    let blocked=false;const nx=p.off+p.dirO*.9;
    let l=pl.get(p.road);if(!l){l=toLocal(p.road,P.x,P.z);pl.set(p.road,l)}
-   if(Math.abs(l[0]-p.s)<3&&Math.abs(l[1]-nx)<1.2&&(l[1]-p.off)*p.dirO>0&&(Math.abs(P.v)>.3||p.wait<1.5))blocked=true;
-   if(!blocked)for(const v of vehs){if(v.road===p.road&&Math.abs(v.s-p.s)<v.len/2+.7&&Math.abs(v.off-nx)<v.hw+.3&&(v.off-p.off)*p.dirO>0&&(v.v>.3||p.wait<1.5)){blocked=true;break}}
-   if(!blocked){p.off+=p.dirO*p.sp*dt;p.wait=0}else{p.t-=dt;p.wait=(p.wait||0)+dt}
+   let soft=false;
+   if(Math.abs(l[0]-p.s)<3&&Math.abs(l[1]-nx)<1.2&&(l[1]-p.off)*p.dirO>0){if(Math.abs(P.v)>.3)blocked=true;else soft=true}
+   if(!blocked)for(const v of vehs){if(v.road===p.road&&Math.abs(v.s-p.s)<v.len/2+.7&&Math.abs(v.off-nx)<v.hw+.3&&(v.off-p.off)*p.dirO>0){if(v.v>.3){blocked=true;break}soft=true}}
+   if(!blocked&&soft&&(p.wait||0)<1.5)blocked=true;
+   if(!blocked){p.off+=p.dirO*p.sp*dt;if(!soft)p.wait=0}else{p.t-=dt;p.wait=(p.wait||0)+dt}
    if((p.dirO>0&&p.off>11.5)||(p.dirO<0&&p.off<-11.5)){removePed(p);continue}
   }
   const dx=p.wx-P.x,dz=p.wz-P.z;if(dx*dx+dz*dz>280*280){removePed(p);continue}
