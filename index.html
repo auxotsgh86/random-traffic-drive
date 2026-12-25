@@ -37,6 +37,8 @@ html.framed,html.framed body{width:100%;overflow-x:hidden}
 html.framed,html.framed body{height:100%;overflow:hidden}
 html.framed #stage{position:relative;width:100%;height:100vh;height:100dvh;min-height:280px;overflow:hidden;background:#080e1a}
 #go{position:sticky;bottom:0;z-index:2}
+#cont[hidden]{display:none}
+#leave .card{max-width:420px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .num{font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-user-select:none;user-select:none;transition:transform .12s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
@@ -155,9 +157,9 @@ body.touch #btns{max-width:calc(100% - var(--ww) - 200px)}
 #btns button.r{background:linear-gradient(180deg,#3b82f6,#1d58c8);border-color:rgba(147,197,253,.45);color:#fff}
 
 /* Touch Wheel & Pedals */
-#wheel{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:var(--ww);height:var(--ww);pointer-events:auto;touch-action:none;display:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+#wheel{position:absolute;left:calc(34px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:var(--ww);height:var(--ww);pointer-events:auto;touch-action:none;display:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
 #wheel svg{width:100%;height:100%;display:block}
-#pedals{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-end;pointer-events:auto}
+#pedals{position:absolute;right:calc(34px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-end;pointer-events:auto}
 body.touch #wheel{display:block}body.touch #pedals{display:flex}
 .pedal{
  touch-action:none;border-radius:16px;
@@ -182,7 +184,7 @@ body.touch #keys{display:none}
 @media (max-width:760px),(orientation:portrait){
  :root{--mw:min(58%,290px);--my:168px;--nw:46%;--ww:clamp(132px,34vw,176px)}
  #map{height:84px}
- body.touch #btns{bottom:calc(var(--ww) + 22px + env(safe-area-inset-bottom));max-width:96%}
+ body.touch #btns{bottom:calc(var(--ww) + 30px + env(safe-area-inset-bottom));max-width:96%}
  body.touch #toasts{bottom:calc(var(--ww) + 80px + env(safe-area-inset-bottom));width:92%}
  #keys{display:none}
 }
@@ -306,10 +308,20 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
   <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
+  <button id="cont" class="go alt" hidden></button>
   <button id="go" class="go">發動引擎</button>
   <p class="help" id="help"></p>
   <p class="rules">扣分項目：闖紅燈、超速、碰撞、跨越雙黃線、變換車道未打方向燈、跟車過近、未禮讓行人或救護車。安全行駛與抵達目的地會加分，分數歸零即結束。</p>
   <p class="best" id="bestT"></p>
+ </div>
+</div>
+
+<div id="leave" class="ov" hidden>
+ <div class="card">
+  <h2>要離開遊戲嗎？</h2>
+  <p class="lead">剛剛好像碰到了螢幕邊緣的返回手勢。這趟駕駛已經存起來了，離開後再打開也可以接著開。</p>
+  <button id="stay" class="go">繼續開</button>
+  <button id="leaveYes" class="go alt">離開遊戲</button>
  </div>
 </div>
 
@@ -1732,6 +1744,7 @@ function frame(now){
  if(running&&!paused){
   const n=Math.max(1,Math.ceil(dt/.017));
   for(let i=0;i<n;i++)step(dt/n);
+  saveT+=dt;if(saveT>3)saveGame();
   updHUD(dt);drawMap();
  }else if(!running&&!$('start').hidden){
   simT+=dt;updLights();popT-=dt;if(popT<=0){popT=.4;popTraffic()}updVehs(dt);updPeds(dt);updVehLights();
@@ -1756,19 +1769,20 @@ function resetWorld(){
  updWorld(true);fillRoad(true);for(let i=0;i<8;i++)popTraffic();
 }
 function startGame(){
+ store.set('save',null);$('leave').hidden=true;
  initAudio();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
  const wk=settings.weather==='random'?pick(['clear','clear','rain','night','fog']):settings.weather;
  applyWeather(wk);lights='off';resetWorld();autoLights();
  $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('hud').hidden=false;resize();
- running=true;paused=false;last=performance.now();
+ running=true;paused=false;last=performance.now();armGuard();
  toast('天氣：'+W.n+(W.rain?'，路面濕滑，煞車距離會變長':W.night?'，大燈已開':W.n==='起霧'?'，前方能見度低':''),'warn');
  setTimeout(()=>{if(running)newDest()},900);
  if(TOUCH&&VH>VW)setTimeout(()=>toast('把手機橫放會比較好開',''),3500);
 }
 function pause(){if(!running)return;paused=true;hornOff();syncSeg();$('pause').hidden=false;if(AC&&AC.state==='running')AC.suspend().catch(()=>{});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function resume(){paused=false;$('pause').hidden=true;last=performance.now();inp.gasT=inp.brakeT=0;if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
+function resume(){paused=false;$('pause').hidden=true;$('leave').hidden=true;armGuard();last=performance.now();inp.gasT=inp.brakeT=0;if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
 function gameOver(why){
- if(!running)return;running=false;paused=false;hornOff();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ if(!running)return;running=false;paused=false;store.set('save',null);hornOff();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  const km=R.dist/1000,nb=km>best;if(nb){best=km;store.set('best',best)}
  const t=Math.round(R.time),mm=Math.floor(t/60),ss=String(t%60).padStart(2,'0'),sc=Math.round(R.score);
  $('ovWhy').textContent=why;
@@ -1779,7 +1793,7 @@ function gameOver(why){
  $('pause').hidden=true;$('hud').hidden=true;$('over').hidden=false;
  if(AC&&AC.state==='running')AC.suspend().catch(()=>{});
 }
-function showHome(){running=false;paused=false;$('over').hidden=true;$('pause').hidden=true;$('hud').hidden=true;$('start').hidden=false;$('bestT').textContent=best>0?'最長紀錄：'+best.toFixed(2)+' km':'';syncSeg()}
+function showHome(){running=false;paused=false;$('leave').hidden=true;{const sv=loadSave(),c=$('cont');c.hidden=!sv;if(sv)c.textContent='繼續上次的駕駛（'+(sv.R.dist/1000).toFixed(1)+' km・安全分 '+Math.round(sv.R.score)+'）'}$('over').hidden=true;$('pause').hidden=true;$('hud').hidden=true;$('start').hidden=false;$('bestT').textContent=best>0?'最長紀錄：'+best.toFixed(2)+' km':'';syncSeg()}
 function syncSeg(){
  document.querySelectorAll('.seg[data-k]').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings[k]))});
  document.querySelectorAll('.tg').forEach(b=>b.classList.toggle('on',!!settings[b.dataset.t]));
@@ -1794,7 +1808,54 @@ $('go').addEventListener('click',startGame);$('again').addEventListener('click',
 $('resume').addEventListener('click',resume);$('pz').addEventListener('click',e=>{e.stopPropagation();pause()});
 $('newdest').addEventListener('click',()=>{removeMarker();resume();newDest()});
 $('quit').addEventListener('click',()=>gameOver('你選擇結束這趟駕駛'));$('home').addEventListener('click',showHome);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(running&&!paused)pause()}});
+addEventListener('pagehide',saveGame);
+addEventListener('beforeunload',e=>{if(running&&!leaving){saveGame();e.preventDefault();e.returnValue=''}});
+
+/* ---------- leave guard & save ---------- */
+let guard=false,leaving=false,saveT=0,gh='';
+function armGuard(){if(leaving)return;if(guard&&location.hash==='#'+gh)return;try{gh='drv'+Date.now().toString(36);location.hash=gh;guard=true}catch(e){guard=false}}
+function onBack(){
+ if(!guard||location.hash==='#'+gh)return;guard=false;
+ if(!running)return;
+ paused=true;hornOff();inp.gasT=inp.brakeT=inp.gasK=inp.brakeK=0;$('pause').hidden=true;$('leave').hidden=false;saveGame();
+ if(AC&&AC.state==='running')AC.suspend().catch(()=>{});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+}
+addEventListener('popstate',onBack);addEventListener('hashchange',onBack);
+$('stay').addEventListener('click',()=>{$('leave').hidden=true;armGuard();resume()});
+$('leaveYes').addEventListener('click',()=>{
+ leaving=true;guard=false;saveGame();$('leave').hidden=true;
+ try{history.back()}catch(e){}
+ setTimeout(()=>{if(document.visibilityState==='visible'){leaving=false;running=false;paused=false;showHome();toast('這趟駕駛已經存好，再滑一次返回就會離開','')}},700);
+});
+function saveGame(){
+ if(!running||R.score<=0||P.inBox)return;saveT=0;
+ store.set('save',{t:Date.now(),wk:wKey,lights,P:{x:P.x,z:P.z,ry:P.ry,road:P.road.key,dir:P.dir},
+  R:{score:R.score,dist:R.dist,coll:R.coll,red:R.red,spd:R.spd,peds:R.peds,pens:R.pens,time:R.time},
+  nav:NAV.dest?{road:NAV.dest.road.key,s:NAV.dest.s,dir:NAV.dest.dir,name:NAV.dest.name}:null,count:NAV.count});
+}
+const roadByKey=k=>road(k[0],+k.slice(1));
+function loadSave(){const sv=store.get('save',null);if(!sv||!sv.P||!sv.R||Date.now()-sv.t>12*3600e3||!(sv.R.score>0))return null;return sv}
+function continueGame(){
+ const sv=loadSave();if(!sv){showHome();return}
+ initAudio();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+ applyWeather(WEA[sv.wk]?sv.wk:'clear');lights=['off','low','high','fog'].includes(sv.lights)?sv.lights:'off';
+ resetWorld();clearAll();
+ const rd=roadByKey(sv.P.road);
+ P.road=rd;P.dir=sv.P.dir>0?1:-1;P.x=sv.P.x;P.z=sv.P.z;P.ry=roadRy(rd,P.dir);P.v=0;
+ const l=toLocal(rd,P.x,P.z);P.s=l[0];P.off=l[1];P.lo=P.off*P.dir;P.q=P.s*P.dir;P.inBox=false;P.boxNode=null;
+ camS.ry=P.ry;camS.lx=P.x-Math.sin(P.ry)*6.5;camS.lz=P.z-Math.cos(P.ry)*6.5;
+ pGroup.position.set(P.x,0,P.z);pGroup.rotation.y=P.ry;
+ Object.assign(R,sv.R);R.lane=P.lo<0?-1:P.lo<3.5?0:P.lo<7?1:2;
+ updWorld(true);fillRoad(true);for(let i=0;i<8;i++)popTraffic();
+ NAV.count=sv.count||0;
+ if(sv.nav){NAV.dest={road:roadByKey(sv.nav.road),s:sv.nav.s,dir:sv.nav.dir,name:sv.nav.name};NAV.spoken={};NAV.arrT=0;NAV.near=false;if(plan())placeMarker();else{NAV.dest=null;NAV.wait=1}}else NAV.wait=1;
+ applyLights();
+ $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('leave').hidden=true;$('hud').hidden=false;resize();
+ running=true;paused=false;last=performance.now();armGuard();
+ toast('接著上次的駕駛'+(NAV.dest?'，目的地：'+NAV.dest.name:''),'nav');
+}
+$('cont').addEventListener('click',continueGame);
 $('help').textContent='操作：可用左下方向盤與右下油門煞車踏板，或鍵盤 ↑↓←→（WASD）駕駛、Q／E 方向燈、L 燈光、H 喇叭、R 倒車檔、C 視角、P 暫停。';
 
 function boot(d){
