@@ -191,6 +191,34 @@ body.touch #keys{display:none}
 }
 @media (max-width:900px){#keys{display:none}}
 
+/* Touch, landscape: the switchgear sits in the gap between wheel and pedals, so nothing can cover it */
+#mid{display:contents}
+#btns button{touch-action:none}
+#btns button.sel{border-color:#ffc947;color:#ffd98a}
+#btns button.on{color:#1c1100}
+@media (orientation:landscape){
+ body.touch{--ww:clamp(138px,min(28vw,100vh - 198px),204px);--mw:min(31%,336px);--my:0px;--nw:min(29%,252px)}
+ body.touch #mid{display:block;position:absolute;container-type:inline-size;
+  left:calc(34px + env(safe-area-inset-left) + var(--ww) + 10px);
+  right:calc(34px + env(safe-area-inset-right) + 164px + 10px);
+  bottom:calc(12px + env(safe-area-inset-bottom))}
+ body.touch #btns{position:relative;left:auto;bottom:auto;transform:none;width:100%;max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.touch #btns button{justify-content:center;padding:0 2px;min-height:38px;font-size:13px}
+ body.touch #btns #bL,body.touch #btns #bR{order:-1;min-height:52px;font-size:15px;font-weight:700;position:relative}
+ /* the tappable area reaches past the visible edge */
+ body.touch #bL::after,body.touch #bR::after{content:"";position:absolute;inset:-12px -3px -3px}
+ body.touch #bL::after{left:-8px}body.touch #bR::after{right:-8px}
+ @container (min-width:310px){
+  body.touch #btns{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.touch #bL,body.touch #bR{grid-column:span 2}
+ }
+ body.touch #toasts{bottom:calc(20px + var(--bh,104px) + env(safe-area-inset-bottom));width:calc(100% - var(--ww) - 210px)}
+}
+@media (orientation:landscape) and (max-height:380px){body.touch #map{height:84px}}
+@media (orientation:landscape) and (max-height:340px){
+ body.touch #btns button{min-height:32px}body.touch #btns #bL,body.touch #btns #bR{min-height:46px}
+}
+
 /* Overlays & Modal Cards */
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at 50% 35%,rgba(10,18,34,.32),rgba(6,11,22,.84));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
 .card{
@@ -272,14 +300,14 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div id="navEta"></div>
  </div>
  <div id="toasts"></div>
- <div id="btns">
+ <div id="mid"><div id="btns">
   <button data-a="sigL" id="bL">◀ 方向燈</button>
   <button data-a="horn">喇叭</button>
   <button data-a="sigR" id="bR">方向燈 ▶</button>
   <button data-a="lights" id="bLt">燈光：關</button>
   <button data-a="gear" id="bG">檔位 D</button>
   <button data-a="view">視角</button>
- </div>
+ </div></div>
  <div id="wheel" aria-label="方向盤">
   <svg viewBox="0 0 100 100">
    <defs>
@@ -1468,7 +1496,12 @@ addEventListener('blur',()=>{inp.gasK=inp.brakeK=inp.left=inp.right=inp.gasT=inp
  document.querySelectorAll('#btns button').forEach(b=>{
   const a=b.dataset.a;
   if(a==='horn'){b.addEventListener('pointerdown',e=>{e.preventDefault();hornOn()});b.addEventListener('pointerup',hornOff);b.addEventListener('pointercancel',hornOff);b.addEventListener('pointerleave',hornOff)}
-  else b.addEventListener('click',()=>{if(a==='sigL')signal(-1);else if(a==='sigR')signal(1);else if(a==='gear')toggleGear();else if(a==='view')toggleView();else if(a==='lights')cycleLights()});
+  else{
+   const act=()=>{if(a==='sigL')signal(-1);else if(a==='sigR')signal(1);else if(a==='gear')toggleGear();else if(a==='view')toggleView();else if(a==='lights')cycleLights()};
+   /* act on press: browsers send no click for a second finger while the first one holds the wheel or a pedal */
+   b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();act()});
+   b.addEventListener('click',e=>{if(!e.detail)act()}); /* detail 0 = keyboard or screen reader */
+  }
  });
  $('nav').addEventListener('click',toggleMap);
  document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1682,6 +1715,7 @@ function resize(){
  document.body.classList.toggle('nomirror',!settings.mirror);
  document.body.classList.toggle('touch',!!settings.touchUI);
  $('nav').classList.toggle('nomap',!settings.map);
+ document.body.style.setProperty('--bh',$('btns').offsetHeight+'px');
  const r=$('mirror').getBoundingClientRect();
  MR.x=(r.left-sr.left)+3.5;MR.w=Math.max(0,r.width-7);MR.h=Math.max(0,r.height-7);MR.y=VH-((r.top-sr.top)+3.5)-MR.h;
  mirCam.aspect=MR.w/Math.max(1,MR.h);mirCam.updateProjectionMatrix();sizeMap();
@@ -1711,6 +1745,7 @@ function updHUD(dt){
  $('wh').setAttribute('transform','rotate('+inp.wheel.toFixed(1)+' 50 50)');
  $('gas').firstChild.style.height=(inp.gas*100)+'%';$('brk').firstChild.style.height=(inp.brake*100)+'%';
  const blink=(simT%.8)<.4,sL=P.sig<0&&blink,sR=P.sig>0&&blink;
+ $('bL').classList.toggle('sel',P.sig<0);$('bR').classList.toggle('sel',P.sig>0);
  $('bL').classList.toggle('on',sL);$('bR').classList.toggle('on',sR);
  $('sigLIco').classList.toggle('on',sL);$('sigRIco').classList.toggle('on',sR);
  const kmhExact=Math.abs(P.v)*3.6,kmh=Math.round(kmhExact),lim=P.road.lim;
