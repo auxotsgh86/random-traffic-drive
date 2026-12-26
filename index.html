@@ -99,6 +99,11 @@ button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 #fs[hidden]{display:none}#fs{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 10px;font-size:13px;font-weight:500;margin-right:6px}#fs.on{background:rgba(54,217,134,.22);border-color:rgba(54,217,134,.5)}
 #pz{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 12px;font-size:13px;font-weight:500}
 #pz:hover{background:rgba(255,255,255,.16)}
+/* see-through plate; the score and its bar stay solid */
+#sc{background:rgba(10,16,26,.26);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.14);box-shadow:none}
+#sc .sm,#score,#km{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 5px rgba(0,0,0,.8)}
+#sc .bar{height:10px;background:rgba(6,10,16,.78);box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 1px 6px rgba(0,0,0,.6)}
+#pz,#fs{background:rgba(10,16,26,.42)}#fs.on{background:rgba(12,66,42,.6)}
 #sc.hit{animation:hit .5s ease}
 @keyframes hit{25%{background:rgba(210,32,42,.88);transform:translateX(-3px)}55%{transform:translateX(3px)}}
 
