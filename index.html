@@ -96,6 +96,7 @@ button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 .bar i.mid{background:linear-gradient(90deg,#e59a18,#ffcc4d)}
 .bar i.low{background:linear-gradient(90deg,#d92632,#ff5c64)}
 #km{font-size:14px;color:#d6e0ec;padding-left:2px}
+#fs{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 10px;font-size:13px;font-weight:500;margin-right:6px}#fs.on{background:rgba(54,217,134,.22);border-color:rgba(54,217,134,.5)}
 #pz{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 12px;font-size:13px;font-weight:500}
 #pz:hover{background:rgba(255,255,255,.16)}
 #sc.hit{animation:hit .5s ease}
@@ -263,7 +264,7 @@ h2{font-size:clamp(24px,4.5vw,34px)}
     <div id="tlw" class="off"><div id="tl"><i></i><i></i><i></i></div><span id="tld" class="num"></span></div>
    </div>
   </div>
-  <div id="sc" class="panel"><span class="sm">安全分</span><b id="score" class="num">100</b><span class="bar"><i id="sbar"></i></span><span id="km" class="num">0.0 km</span><button id="pz">暫停</button></div>
+  <div id="sc" class="panel"><span class="sm">安全分</span><b id="score" class="num">100</b><span class="bar"><i id="sbar"></i></span><span id="km" class="num">0.0 km</span><button id="fs">全螢幕</button><button id="pz">暫停</button></div>
  </div>
  <div id="nav" class="panel" title="點一下可以收起或打開地圖">
   <div id="navTop"><div id="navIco"></div><div><div id="navDist" class="num">--</div><div id="navAct">規劃路線中</div><div id="navLane"></div></div></div>
@@ -307,7 +308,7 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button></div></div>
   <button id="cont" class="go alt" hidden></button>
   <button id="go" class="go">發動引擎</button>
   <p class="help" id="help"></p>
@@ -331,7 +332,7 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button></div></div>
   <button id="resume" class="go">繼續駕駛</button>
   <button id="newdest" class="go alt">換一個目的地</button>
   <button id="restart" class="go alt">重新開始</button>
@@ -358,7 +359,7 @@ const $=i=>document.getElementById(i);
 if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';return}
 const TOUCH=(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||matchMedia('(any-pointer: coarse)').matches))||('ontouchstart' in window)||(navigator.maxTouchPoints>0);
 const store={get(k,d){try{const v=localStorage.getItem('drv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drv_'+k,JSON.stringify(v))}catch(e){}}};
-const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true},store.get('settings',{}));
+const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true,full:true},store.get('settings',{}));
 document.body.classList.toggle('touch',!!settings.touchUI);
 let best=+store.get('best',0)||0;
 const saveSet=()=>store.set('settings',settings);
@@ -1803,8 +1804,8 @@ document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.addEventListener('click
  const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;settings[k]=b.dataset.v;saveSet();syncSeg();
  if(k==='weather'&&running){applyWeather(b.dataset.v==='random'?pick(Object.keys(WEA)):b.dataset.v);autoLights();nextWx=simT+rnd(170,260)}
 }));
-document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;settings[k]=!settings[k];saveSet();syncSeg();if(k==='sound'&&settings.sound)initAudio();if(k==='mirror'||k==='touchUI')resize();if(k==='voice'&&!settings.voice){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}));
-$('go').addEventListener('click',startGame);$('again').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;settings[k]=!settings[k];saveSet();syncSeg();if(k==='sound'&&settings.sound)initAudio();if(k==='mirror'||k==='touchUI')resize();if(k==='full'){if(settings.full&&running)goFull(false);else if(!settings.full)exitFull()}if(k==='voice'&&!settings.voice){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}));
+$('go').addEventListener('click',()=>{if(settings.full)goFull(true);startGame()});$('again').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);
 $('resume').addEventListener('click',resume);$('pz').addEventListener('click',e=>{e.stopPropagation();pause()});
 $('newdest').addEventListener('click',()=>{removeMarker();resume();newDest()});
 $('quit').addEventListener('click',()=>gameOver('你選擇結束這趟駕駛'));$('home').addEventListener('click',showHome);
@@ -1855,7 +1856,24 @@ function continueGame(){
  running=true;paused=false;last=performance.now();armGuard();
  toast('接著上次的駕駛'+(NAV.dest?'，目的地：'+NAV.dest.name:''),'nav');
 }
-$('cont').addEventListener('click',continueGame);
+$('cont').addEventListener('click',()=>{if(settings.full)goFull(true);continueGame()});
+
+/* ---------- fullscreen ---------- */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+let fsWarned=false;
+function fsFail(quiet){if(quiet&&fsWarned)return;fsWarned=true;setTimeout(()=>toast('這個 App 不允許全螢幕。改用 Chrome 打開遊戲，誤觸返回時就會先問你要不要離開','warn'),quiet?1800:0)}
+function goFull(quiet){
+ if(fsEl())return;
+ const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(!rq||document.fullscreenEnabled===false||document.webkitFullscreenEnabled===false){fsFail(quiet);return}
+ let r;try{r=rq.call(el,{navigationUI:'hide'})}catch(e){fsFail(quiet);return}
+ const lock=()=>{try{if(TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+ if(r&&r.then)r.then(lock,()=>fsFail(quiet));else setTimeout(()=>{if(fsEl())lock();else fsFail(quiet)},400);
+}
+function exitFull(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function fsSync(){const on=!!fsEl();$('fs').textContent=on?'離開全螢幕':'全螢幕';$('fs').classList.toggle('on',on);setTimeout(resize,60)}
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+$('fs').addEventListener('click',e=>{e.stopPropagation();if(fsEl())exitFull();else goFull(false)});
 $('help').textContent='操作：可用左下方向盤與右下油門煞車踏板，或鍵盤 ↑↓←→（WASD）駕駛、Q／E 方向燈、L 燈光、H 喇叭、R 倒車檔、C 視角、P 暫停。';
 
 function boot(d){
