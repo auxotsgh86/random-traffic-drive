@@ -96,7 +96,7 @@ button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 .bar i.mid{background:linear-gradient(90deg,#e59a18,#ffcc4d)}
 .bar i.low{background:linear-gradient(90deg,#d92632,#ff5c64)}
 #km{font-size:14px;color:#d6e0ec;padding-left:2px}
-#fs{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 10px;font-size:13px;font-weight:500;margin-right:6px}#fs.on{background:rgba(54,217,134,.22);border-color:rgba(54,217,134,.5)}
+#fs[hidden]{display:none}#fs{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 10px;font-size:13px;font-weight:500;margin-right:6px}#fs.on{background:rgba(54,217,134,.22);border-color:rgba(54,217,134,.5)}
 #pz{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;min-height:36px;padding:0 12px;font-size:13px;font-weight:500}
 #pz:hover{background:rgba(255,255,255,.16)}
 #sc.hit{animation:hit .5s ease}
@@ -1860,8 +1860,9 @@ $('cont').addEventListener('click',()=>{if(settings.full)goFull(true);continueGa
 
 /* ---------- fullscreen ---------- */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
-let fsWarned=false;
-function fsFail(quiet){if(quiet&&fsWarned)return;fsWarned=true;setTimeout(()=>toast('這個 App 不允許全螢幕。改用 Chrome 打開遊戲，誤觸返回時就會先問你要不要離開','warn'),quiet?1800:0)}
+let fsWarned=!!store.get('fsWarned',false);
+const fsOK=()=>{const el=document.documentElement;return !!(el.requestFullscreen||el.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false};
+function fsFail(quiet){$('fs').hidden=true;if(quiet&&fsWarned)return;fsWarned=true;store.set('fsWarned',true);setTimeout(()=>toast('這個 App 不允許全螢幕。改用 Chrome 打開遊戲，誤觸返回時就會先問你要不要離開','warn'),quiet?1800:0)}
 function goFull(quiet){
  if(fsEl())return;
  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
@@ -1873,6 +1874,7 @@ function goFull(quiet){
 function exitFull(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function fsSync(){const on=!!fsEl();$('fs').textContent=on?'離開全螢幕':'全螢幕';$('fs').classList.toggle('on',on);setTimeout(resize,60)}
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+if(!fsOK())$('fs').hidden=true;
 $('fs').addEventListener('click',e=>{e.stopPropagation();if(fsEl())exitFull();else goFull(false)});
 $('help').textContent='操作：可用左下方向盤與右下油門煞車踏板，或鍵盤 ↑↓←→（WASD）駕駛、Q／E 方向燈、L 燈光、H 喇叭、R 倒車檔、C 視角、P 暫停。';
 
