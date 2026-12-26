@@ -308,7 +308,7 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button></div></div>
   <button id="cont" class="go alt" hidden></button>
   <button id="go" class="go">發動引擎</button>
   <p class="help" id="help"></p>
@@ -332,7 +332,7 @@ h2{font-size:clamp(24px,4.5vw,34px)}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button></div></div>
   <button id="resume" class="go">繼續駕駛</button>
   <button id="newdest" class="go alt">換一個目的地</button>
   <button id="restart" class="go alt">重新開始</button>
@@ -359,7 +359,7 @@ const $=i=>document.getElementById(i);
 if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';return}
 const TOUCH=(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||matchMedia('(any-pointer: coarse)').matches))||('ontouchstart' in window)||(navigator.maxTouchPoints>0);
 const store={get(k,d){try{const v=localStorage.getItem('drv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drv_'+k,JSON.stringify(v))}catch(e){}}};
-const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true,full:true},store.get('settings',{}));
+const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true,full:true,assist:true},store.get('settings',{}));
 document.body.classList.toggle('touch',!!settings.touchUI);
 let best=+store.get('best',0)||0;
 const saveSet=()=>store.set('settings',settings);
@@ -1629,6 +1629,7 @@ function updPlayer(dt){
  P.ry-=w*dt;
  P.x+=-Math.sin(P.ry)*P.v*dt;P.z+=-Math.cos(P.ry)*P.v*dt;
  const ev=locate();
+ if(settings.assist&&!P.inBox&&vv>1&&Math.abs(inp.steer)<.08){const er=Math.atan2(Math.sin(roadRy(P.road,P.dir)-P.ry),Math.cos(roadRy(P.road,P.dir)-P.ry));if(Math.abs(er)<.6&&Math.abs(er)>.0005)P.ry+=er*Math.min(1,dt*(1.2+vv*.06))}
  const tgtPitch=clamp(P.acc*.0042,-.038,.024),tgtRoll=clamp(w*P.v*.0048,-.048,.048);
  P.pitch+=(tgtPitch-P.pitch)*Math.min(1,dt*9);
  P.roll+=(tgtRoll-P.roll)*Math.min(1,dt*9);
