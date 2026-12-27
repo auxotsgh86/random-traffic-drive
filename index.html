@@ -306,6 +306,7 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
 #plGrid b{font-size:14.5px;line-height:1.35}.pt{font-size:12px;color:var(--mut)}
 .st{color:#ffd166;letter-spacing:2px;margin-top:auto}.st i{color:rgba(255,255,255,.18);font-style:normal}
 #poS{font-size:34px;line-height:1.1;margin:0}
+#poRow{position:sticky;bottom:0;display:flex;gap:10px;z-index:2}#poRow .go{flex:1;margin-top:14px;min-height:50px;font-size:16px}#poRow .alt{background:#263143}#poRow [hidden]{display:none}
 #pbRow{position:sticky;bottom:0;display:flex;gap:10px;z-index:2}#pbRow #pbGo{flex:1.7}#pbRow #pbList{flex:1;margin-top:14px;background:#263143}
 #pbrief h2{font-size:clamp(21px,3.4vw,30px)}
 #pbrief{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;place-items:center start}
@@ -471,9 +472,7 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
   <p class="kick" id="poW"></p><h2 id="poT"></h2><p id="poS" class="st"></p>
   <div class="stats" id="poStats"></div>
   <ul id="poLog"></ul>
-  <button id="poNext" class="go">下一關</button>
-  <button id="poAgain" class="go">再停一次</button>
-  <button id="poList" class="go alt">選別的關卡</button>
+  <div id="poRow"><button id="poNext" class="go">下一關</button><button id="poAgain" class="go">再停一次</button><button id="poList" class="go alt">選別的關卡</button></div>
  </div>
 </div>
 
