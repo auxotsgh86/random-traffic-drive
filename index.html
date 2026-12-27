@@ -306,6 +306,7 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
 #plGrid b{font-size:14.5px;line-height:1.35}.pt{font-size:12px;color:var(--mut)}
 .st{color:#ffd166;letter-spacing:2px;margin-top:auto}.st i{color:rgba(255,255,255,.18);font-style:normal}
 #poS{font-size:34px;line-height:1.1;margin:0}
+#poRow{position:sticky;bottom:0;display:flex;gap:10px;z-index:2}#poRow .go{flex:1;margin-top:14px;min-height:50px;font-size:16px}#poRow .alt{background:#263143}#poRow [hidden]{display:none}
 #pbRow{position:sticky;bottom:0;display:flex;gap:10px;z-index:2}#pbRow #pbGo{flex:1.7}#pbRow #pbList{flex:1;margin-top:14px;background:#263143}
 #pbrief h2{font-size:clamp(21px,3.4vw,30px)}
 #pbrief{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;place-items:center start}
@@ -401,11 +402,11 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
  <div class="card">
   <p class="kick">耶誕快樂，Paul</p>
   <h1>隨機路況駕駛</h1>
-  <p class="lead">在擬真的台灣城市街道上練習駕駛，跟著導航在路口轉彎並靠右停進藍色停車格。沿途會隨機遇到車流、公車、機車、行人、施工與救護車。</p>
+  <p class="lead">在擬真的台灣城市街道上練習駕駛，跟著導航在路口轉彎並靠右停進藍色停車格，抵達後會隨機接一個停車關卡。沿途會隨機遇到車流、公車、機車、行人、施工與救護車。</p>
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button><button class="tg" data-t="endPark">抵達後停車關卡</button></div></div>
   <button id="cont" class="go alt" hidden></button>
   <div id="goRow"><button id="go" class="go">發動引擎</button><button id="gopark" class="go">停車關卡</button></div>
   <p class="help" id="help"></p>
@@ -429,7 +430,7 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
   <div class="opt"><span>天氣</span><div class="seg" data-k="weather"><button data-v="random">隨機</button><button data-v="clear">晴天</button><button data-v="rain">雨天</button><button data-v="night">夜晚</button><button data-v="fog">起霧</button></div></div>
   <div class="opt"><span>車流</span><div class="seg" data-k="traffic"><button data-v="low">少</button><button data-v="mid">普通</button><button data-v="high">尖峰</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-k="view"><button data-v="cockpit">駕駛座</button><button data-v="chase">車後</button></div></div>
-  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button></div></div>
+  <div class="opt"><span>其他</span><div class="seg"><button class="tg" data-t="touchUI">螢幕方向盤</button><button class="tg" data-t="voice">語音導航</button><button class="tg" data-t="sound">音效</button><button class="tg" data-t="mirror">後照鏡</button><button class="tg" data-t="full">全螢幕</button><button class="tg" data-t="assist">轉彎回正</button><button class="tg" data-t="endPark">抵達後停車關卡</button></div></div>
   <button id="resume" class="go">繼續駕駛</button>
   <button id="newdest" class="go alt">換一個目的地</button>
   <button id="restart" class="go alt">重新開始</button>
@@ -471,9 +472,7 @@ body.touch #pkeys{display:none}@media (max-width:900px){#pkeys{display:none}}
   <p class="kick" id="poW"></p><h2 id="poT"></h2><p id="poS" class="st"></p>
   <div class="stats" id="poStats"></div>
   <ul id="poLog"></ul>
-  <button id="poNext" class="go">下一關</button>
-  <button id="poAgain" class="go">再停一次</button>
-  <button id="poList" class="go alt">選別的關卡</button>
+  <div id="poRow"><button id="poNext" class="go">下一關</button><button id="poAgain" class="go">再停一次</button><button id="poList" class="go alt">選別的關卡</button></div>
  </div>
 </div>
 
@@ -496,7 +495,7 @@ const $=i=>document.getElementById(i);
 if(!window.THREE){$('loading').textContent='3D 元件載入失敗，請重新整理頁面再試一次。';return}
 const TOUCH=(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||matchMedia('(any-pointer: coarse)').matches))||('ontouchstart' in window)||(navigator.maxTouchPoints>0);
 const store={get(k,d){try{const v=localStorage.getItem('drv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('drv_'+k,JSON.stringify(v))}catch(e){}}};
-const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true,full:true,assist:true,pwx:'clear',plock:540},store.get('settings',{}));
+const settings=Object.assign({weather:'random',traffic:'mid',view:'cockpit',mirror:true,sound:true,voice:true,map:true,touchUI:true,full:true,assist:true,endPark:true,pwx:'clear',plock:540},store.get('settings',{}));
 document.body.classList.toggle('touch',!!settings.touchUI);
 let best=+store.get('best',0)||0;
 let mode='drive'; /* 'drive' = city, 'park' = parking levels */
@@ -1462,6 +1461,7 @@ function placeMarker(){
  world.add(g);NAV.marker=g;
 }
 function newDest(){
+ NAV.park='';
  const st=startState();
  for(let t=0;t<40;t++){
   const di=Math.round(rnd(-4,4)),dj=Math.round(rnd(-4,4));if(Math.abs(di)+Math.abs(dj)<3)continue;
@@ -1486,7 +1486,7 @@ function navAfterMove(reason){
  if(!ok&&!(reason==='exit'&&NAV.direct&&!wasDirect)){const m=reason==='passed'?'已經過目的地，重新規劃路線':'已重新規劃路線';toast(m,'nav');say(m)}
 }
 function arrive(){
- NAV.count++;const nm=NAV.dest.name;removeMarker();NAV.dest=null;NAV.steps=[];NAV.wait=3.5;
+ NAV.count++;const nm=NAV.dest.name;removeMarker();NAV.dest=null;NAV.steps=[];NAV.wait=3.5;NAV.park=settings.endPark?nm:'';
  bonus(10,'抵達'+nm);if(R.score>=100)toast('抵達'+nm+'，停得很好','good');chime();say('已抵達'+nm+'，停得很好');
 }
 function updNav(dt){
@@ -1494,7 +1494,7 @@ function updNav(dt){
   NAV.marker.userData.pin.position.y=8.4+Math.sin(simT*3.2)*.42;
   NAV.marker.userData.pin.rotation.y=simT*1.4;
  }
- if(!NAV.dest){if(NAV.wait>0){NAV.wait-=dt;if(NAV.wait<=0)newDest()}return}
+ if(!NAV.dest){if(NAV.wait>0){NAV.wait-=dt;if(NAV.wait<=0){if(NAV.park)tripPark(NAV.park);else newDest()}}return}
  if(NAV.direct&&destQ()-P.q<-14&&P.road===NAV.dest.road){navAfterMove('passed');return}
  const m=navMan();NAV.man=m;if(!m)return;
  const lab={right:'右轉',left:'左轉'};
@@ -1519,7 +1519,7 @@ function updNavHUD(){
  if(!NAV.dest||!m){
   if(icoCur!=='w'){icoCur='w';ni.innerHTML=ARROWS.straight}
   ni.classList.remove('turn-soon');
-  setTxt($('navDist'),'--');setTxt($('navAct'),NAV.wait>0?'正在規劃下一個目的地':'沿路行駛');
+  setTxt($('navDist'),'--');setTxt($('navAct'),NAV.wait>0?(NAV.park?'找車位中，準備停車':'正在規劃下一個目的地'):'沿路行駛');
   setTxt($('navLane'),'');setTxt($('navEta'),'已抵達 '+NAV.count+' 個目的地');return;
  }
  let ico=m.type,act,dist=m.dist;
@@ -1934,8 +1934,8 @@ function resetWorld(){
  P.road=road('N',0);P.dir=1;P.s=25;P.x=5.25;P.z=-25;P.ry=0;P.v=0;P.gear='D';P.sig=0;P.sigCancel=0;P.off=5.25;P.lo=5.25;P.q=25;P.va=0;P.vd=0;P.inBox=false;P.boxNode=null;P.pitch=0;P.roll=0;P.acc=0;
  pTilt.rotation.set(0,0,0);ckWheel.rotation.z=0;
  $('bG').textContent='檔位 D';$('bG').classList.remove('r');
- Object.assign(R,{score:100,dist:0,cleanD:0,coll:0,red:0,spd:0,peds:0,pens:0,curb:false,wrong:false,wrT:0,lane:1,spT:0,spW:false,tgT:0,shT:0,shP:false,idle:0,honkAt:-9,sigOffT:-9,sigOffDir:0,time:0});
- Object.assign(NAV,{dest:null,steps:[],direct:false,spoken:{},arrT:0,count:0,wait:0,man:null});
+ Object.assign(R,{score:100,dist:0,cleanD:0,coll:0,red:0,spd:0,peds:0,pens:0,curb:false,wrong:false,wrT:0,lane:1,spT:0,spW:false,tgT:0,shT:0,shP:false,idle:0,honkAt:-9,sigOffT:-9,sigOffDir:0,time:0,pst:0});
+ Object.assign(NAV,{dest:null,steps:[],direct:false,spoken:{},arrT:0,count:0,wait:0,man:null,park:''});
  simT=0;nextEv=14;nextWx=rnd(170,260);lastX={};camS.ry=P.ry;camS.lx=P.x;camS.lz=P.z-6.5;hudLim=0;icoCur='';
  pGroup.position.set(P.x,0,P.z);pGroup.rotation.y=P.ry;
  updWorld(true);fillRoad(true);for(let i=0;i<8;i++)popTraffic();
@@ -1948,7 +1948,7 @@ function startGame(){
  $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('hud').hidden=false;resize();
  running=true;paused=false;last=performance.now();armGuard();
  toast('天氣：'+W.n+(W.rain?'，路面濕滑，煞車距離會變長':W.night?'，大燈已開':W.n==='起霧'?'，前方能見度低':''),'warn');
- setTimeout(()=>{if(running)newDest()},900);
+ setTimeout(()=>{if(running&&mode==='drive')newDest()},900);
  if(TOUCH&&VH>VW)setTimeout(()=>toast('把手機橫放會比較好開',''),3500);
 }
 function pause(){if(!running||(mode==='park'&&PK.phase!=='play'))return;paused=true;hornOff();syncSeg();if(mode==='park')showOv('ppause');else $('pause').hidden=false;if(AC&&AC.state==='running')AC.suspend().catch(()=>{});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
@@ -1959,7 +1959,7 @@ function gameOver(why){
  const t=Math.round(R.time),mm=Math.floor(t/60),ss=String(t%60).padStart(2,'0'),sc=Math.round(R.score);
  $('ovWhy').textContent=why;
  $('ovTitle').textContent=km<.3?'今天的駕駛成績':sc>=90?'穩健的老司機':sc>=70?'開得不錯，小心一點會更好':sc>0?'路上要多留意喔':'今天的駕駛成績';
- const items=[[km.toFixed(2)+' km','行駛距離'],[NAV.count,'抵達目的地'],[mm+':'+ss,'駕駛時間'],[sc,'最後安全分'],[R.coll,'碰撞次數'],[R.red,'闖紅燈']];
+ const items=[[km.toFixed(2)+' km','行駛距離'],[NAV.count,'抵達目的地'],[mm+':'+ss,'駕駛時間'],[sc,'最後安全分'],[R.coll,'碰撞次數'],[R.red,'闖紅燈'],[R.pst,'停車星星']];
  $('stats').innerHTML=items.map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('');
  $('ovBest').textContent=nb?'新的最長紀錄！':'最長紀錄：'+best.toFixed(2)+' km';
  $('pause').hidden=true;$('hud').hidden=true;$('over').hidden=false;
@@ -2235,18 +2235,38 @@ function dropCity(){
  for(const n of nodes.values()){world.remove(n.grp);n.geos.forEach(g=>g.dispose())}nodes.clear();
 }
 function sunBox(d){const c=sun.shadow.camera;c.left=-d;c.right=d;c.top=d;c.bottom=-d;c.updateProjectionMatrix()}
+function enterPark(){
+ $('start').hidden=true;$('over').hidden=true;$('hud').hidden=true;freeHands();hornOff();
+ if(mode!=='park'){mode='park';document.body.classList.add('park');dropCity();sunBox(34)}
+ running=true;paused=true;
+}
+/* a pedal or wheel that is hidden while pressed never gets its pointerup */
+function freeHands(){inp.gasT=inp.brakeT=inp.gasK=inp.brakeK=inp.left=inp.right=0;inp.wheelHeld=false;$('gas').classList.remove('on');$('brk').classList.remove('on')}
+/* city trip: reaching a destination leads into a random level, then back to the same spot */
+const TRIP_SKIP=['school','out'];let tripBag=[];
+function tripPark(place){
+ const sv=tripSnap();store.set('save',sv);
+ if(!tripBag.length)tripBag=PARKS.filter(l=>!TRIP_SKIP.includes(l.id)).sort(()=>Math.random()-.5);
+ PK.trip={sv,place,stars:0};enterPark();briefPark(tripBag.pop());armGuard();
+ say('請把車停好');
+}
+function tripBack(){
+ const t=PK.trip,gain=[0,3,6,10][t.stars];leavePark();continueGame(t.sv);
+ R.pst+=t.stars;if(gain)bonus(gain,'');saveGame();
+ toast(t.stars?'停車拿到 '+t.stars+' 顆星'+(R.score>t.sv.R.score?'，安全分 +'+Math.round(R.score-t.sv.R.score):'')+'，繼續上路':'繼續上路',t.stars?'good':'nav');
+}
 function openPark(){
  if(running&&mode!=='park')return;
- $('start').hidden=true;$('over').hidden=true;$('hud').hidden=true;
- if(mode!=='park'){mode='park';document.body.classList.add('park');dropCity();sunBox(34)}
- running=true;paused=true;PK.phase='list';hornOff();
+ enterPark();PK.phase='list';
  if(!PK.lv)buildPark(PARKS[0]);
  drawParkList();showOv('plist');armGuard();
 }
-function closePark(){
- clearPark();mode='drive';document.body.classList.remove('park');PK.lv=null;PK.phase='';showOv('');sunBox(78);
+function leavePark(){
+ clearPark();PK.trip=null;mode='drive';document.body.classList.remove('park');PK.lv=null;PK.phase='';showOv('');sunBox(78);
  skyDome.visible=true;skyDome.rotation.x=0;setNear(.1);guide.visible=false;ckRear.visible=false;P.gear='D';inp.wheel=inp.steer=0;
- applyWeather(settings.weather==='random'||!WEA[settings.weather]?'clear':settings.weather);resetWorld();showHome();resize();
+}
+function closePark(){
+ leavePark();applyWeather(settings.weather==='random'||!WEA[settings.weather]?'clear':settings.weather);resetWorld();showHome();resize();
 }
 function drawParkList(){
  const tot=PARKS.reduce((a,l)=>a+((parkBest[l.id]||{}).stars||0),0);
@@ -2256,7 +2276,7 @@ function drawParkList(){
 }
 function buildPark(lv){
  clearPark();PK.lv=lv;PK.slope=lv.slope||0;PK.indoor=!!lv.indoor;
- const wk=lv.indoor?'night':(WEA[settings.pwx]?settings.pwx:'clear');
+ const wk=lv.indoor?'night':PK.trip?PK.trip.sv.wk:(WEA[settings.pwx]?settings.pwx:'clear');
  applyWeather(wk);lights=wk==='clear'?'off':wk==='fog'?'fog':'low';applyLights();
  if(lv.indoor){hemi.intensity=.95;scene.background.setHex(0x14171b);scene.fog.color.setHex(0x14171b);scene.fog.near=22;scene.fog.far=70;mat.pool.opacity=0}
  else if(wk==='night')hemi.intensity=.5;
@@ -2279,7 +2299,8 @@ function resetPark(){
 }
 function briefPark(lv){
  buildPark(lv);PK.phase='brief';paused=true;$('hud').hidden=true;
- $('pbNo').textContent='第 '+(PARKS.indexOf(lv)+1)+' 關・'+lv.t;$('pbT').textContent=lv.n;$('pbD').textContent=lv.sum;
+ $('pbNo').textContent=PK.trip?'抵達'+PK.trip.place+'，把車停好':'第 '+(PARKS.indexOf(lv)+1)+' 關・'+lv.t;
+ $('pbList').textContent=PK.trip?'略過':'別的關卡';$('ppList').textContent=PK.trip?'略過停車，繼續上路':'選別的關卡';$('poList').hidden=!!PK.trip;$('pbT').textContent=lv.n;$('pbD').textContent=lv.sum;
  $('pbTips').innerHTML=lv.tips.map(t=>'<li>'+t+'</li>').join('');showOv('pbrief');
 }
 function playPark(){
@@ -2340,7 +2361,8 @@ function parkEnd(fail,p){
   if(p){it.push([Math.abs(p.ang).toFixed(1)+'°','車身歪斜']);it.push(p.curb!=null?[Math.round(p.curb*100)+' cm','離路緣']:[Math.round(Math.abs(p.lx)*100)+' cm','左右偏差'])}
   $('poStats').innerHTML=it.map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('');
   $('poLog').innerHTML=PK.log.length?PK.log.map(e=>'<li><b>−'+e[0]+'</b>'+e[1]+(e[2]>1?'（'+e[2]+' 次）':'')+'</li>').join(''):'<li>零失誤，停得漂亮</li>';
-  $('poNext').hidden=!ok||!next;$('poAgain').classList.toggle('alt',ok&&!!next);showOv('pover');
+  if(PK.trip)PK.trip.stars=Math.max(PK.trip.stars,stars);
+  const go=!!PK.trip||(ok&&!!next);$('poNext').hidden=!go;$('poNext').textContent=PK.trip?'繼續上路':'下一關';$('poAgain').classList.toggle('alt',go);showOv('pover');
   if(AC&&AC.state==='running')AC.suspend().catch(()=>{});
  },900);
  if(ok){chime();say(stars===3?'停得很漂亮':'停好了')}
@@ -2538,9 +2560,9 @@ function parkView(){PK.view=PK.view==='cockpit'?'chase':PK.view==='chase'?'top':
 $('gopark').addEventListener('click',()=>{if(settings.full)goFull(true);openPark()});
 $('plGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)briefPark(PARKS[+b.dataset.i])});
 $('plHome').addEventListener('click',closePark);$('pbGo').addEventListener('click',playPark);
-for(const k of['pbList','ppList','poList'])$(k).addEventListener('click',openPark);
+for(const k of['pbList','ppList','poList'])$(k).addEventListener('click',()=>PK.trip?tripBack():openPark());
 $('ppGo').addEventListener('click',()=>resume());$('ppAgain').addEventListener('click',retryPark);$('poAgain').addEventListener('click',retryPark);
-$('poNext').addEventListener('click',()=>briefPark(PARKS[PARKS.indexOf(PK.lv)+1]));$('pkPz').addEventListener('click',()=>pause());
+$('poNext').addEventListener('click',()=>PK.trip?tripBack():briefPark(PARKS[PARKS.indexOf(PK.lv)+1]));$('pkPz').addEventListener('click',()=>pause());
 
 /* ---------- leave guard & save ---------- */
 let guard=false,leaving=false,saveT=0,gh='';
@@ -2548,7 +2570,7 @@ function armGuard(){if(leaving)return;if(guard&&location.hash==='#'+gh)return;tr
 function onBack(){
  if(!guard||location.hash==='#'+gh)return;guard=false;
  if(!running)return;
- paused=true;hornOff();inp.gasT=inp.brakeT=inp.gasK=inp.brakeK=0;$('pause').hidden=true;if(mode==='park')$('ppause').hidden=true;$('leave').hidden=false;$('leaveT').textContent=mode==='park'?'剛剛好像碰到了螢幕邊緣的返回手勢。過關的星星都存著，這一關離開後要重新停。':'剛剛好像碰到了螢幕邊緣的返回手勢。這趟駕駛已經存起來了，離開後再打開也可以接著開。';saveGame();
+ paused=true;hornOff();inp.gasT=inp.brakeT=inp.gasK=inp.brakeK=0;$('pause').hidden=true;if(mode==='park')$('ppause').hidden=true;$('leave').hidden=false;$('leaveT').textContent=mode==='park'&&!PK.trip?'剛剛好像碰到了螢幕邊緣的返回手勢。過關的星星都存著，這一關離開後要重新停。':'剛剛好像碰到了螢幕邊緣的返回手勢。這趟駕駛已經存起來了，離開後再打開也可以接著開。';saveGame();
  if(AC&&AC.state==='running')AC.suspend().catch(()=>{});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
 }
 addEventListener('popstate',onBack);addEventListener('hashchange',onBack);
@@ -2560,14 +2582,17 @@ $('leaveYes').addEventListener('click',()=>{
 });
 function saveGame(){
  if(mode!=='drive'||!running||R.score<=0||P.inBox)return;saveT=0;
- store.set('save',{t:Date.now(),wk:wKey,lights,P:{x:P.x,z:P.z,ry:P.ry,road:P.road.key,dir:P.dir},
-  R:{score:R.score,dist:R.dist,coll:R.coll,red:R.red,spd:R.spd,peds:R.peds,pens:R.pens,time:R.time},
-  nav:NAV.dest?{road:NAV.dest.road.key,s:NAV.dest.s,dir:NAV.dest.dir,name:NAV.dest.name}:null,count:NAV.count});
+ store.set('save',tripSnap());
+}
+function tripSnap(){
+ return{t:Date.now(),wk:wKey,lights,P:{x:P.x,z:P.z,ry:P.ry,road:P.road.key,dir:P.dir},
+  R:{score:R.score,dist:R.dist,coll:R.coll,red:R.red,spd:R.spd,peds:R.peds,pens:R.pens,time:R.time,pst:R.pst},
+  nav:NAV.dest?{road:NAV.dest.road.key,s:NAV.dest.s,dir:NAV.dest.dir,name:NAV.dest.name}:null,count:NAV.count};
 }
 const roadByKey=k=>road(k[0],+k.slice(1));
 function loadSave(){const sv=store.get('save',null);if(!sv||!sv.P||!sv.R||Date.now()-sv.t>12*3600e3||!(sv.R.score>0))return null;return sv}
-function continueGame(){
- const sv=loadSave();if(!sv){showHome();return}
+function continueGame(trip){
+ const sv=trip||loadSave();if(!sv){showHome();return}
  initAudio();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
  applyWeather(WEA[sv.wk]?sv.wk:'clear');lights=['off','low','high','fog'].includes(sv.lights)?sv.lights:'off';
  resetWorld();clearAll();
@@ -2583,7 +2608,7 @@ function continueGame(){
  applyLights();
  $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('leave').hidden=true;$('hud').hidden=false;resize();
  running=true;paused=false;last=performance.now();armGuard();
- toast('接著上次的駕駛'+(NAV.dest?'，目的地：'+NAV.dest.name:''),'nav');
+ freeHands();if(!trip)toast('接著上次的駕駛'+(NAV.dest?'，目的地：'+NAV.dest.name:''),'nav');
 }
 $('cont').addEventListener('click',()=>{if(settings.full)goFull(true);continueGame()});
 
